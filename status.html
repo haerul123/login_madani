@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <title>Hotspot • Status</title>
+
+  <!-- If you want to refresh, use JS or server-side rendering. -->
+
+  <meta http-equiv="pragma" content="no-cache" />
+  <meta http-equiv="expires" content="-1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="login.css" />
+  <!-- Removed invalid JavaScript link tag. Use <script src="login.js"></script> if needed. -->
+
+  <script>
+
+    // Set these variables from server-side or JS as needed
+    var advertPending = false; // Set to true if advert is pending
+    var linkAdvert = ""; // Set to advert link if needed
+    var popup = '';
+    function focusAdvert(){ if (window.focus && popup) popup.focus(); }
+    function openAdvert(){
+      if (!linkAdvert) return;
+      popup = window.open(linkAdvert, 'hotspot_advert', '');
+      setTimeout(focusAdvert, 1000);
+    }
+
+    function openLogout(){
+      if (window.name != 'hotspot_status') return true;
+      window.open("$(link-logout)", 'hotspot_logout',
+        'toolbar=0,location=0,directories=0,status=0,menubars=0,resizable=1,width=280,height=250'
+      );
+      window.close();
+      return false;
+    }
+  </script>
+</head>
+
+<body onload="if(advertPending) openAdvert();">
+  <div class="bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <main class="wrap">
+    <section class="simple-card">
+      <div class="simple-head">
+        <div class="logo" aria-hidden="true" style="width:46px;height:46px;">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2l9 4.9v10.2L12 22 3 17.1V6.9L12 2z" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M7 10.5l5 3 5-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          $(if login-by == 'trial')
+            <div style="font-weight:900;">Welcome trial user!</div>
+          $(elif login-by != 'mac')
+            <div style="font-weight:900;">Welcome $(username)!</div>
+          $(else)
+            <div style="font-weight:900;">Hotspot Status</div>
+          $(endif)
+          <div style="color: rgba(255,255,255,.70); font-size: 13px;">Status koneksi Anda</div>
+        </div>
+      </div>
+
+      <div class="simple-body">
+        <div class="kv">
+          <div class="k">IP address</div><div class="v">$(ip)</div>
+          <div class="k">Bytes up / down</div><div class="v">$(bytes-in-nice) / $(bytes-out-nice)</div>
+
+          $(if session-time-left)
+          <div class="k">Connected / left</div><div class="v">$(uptime) / $(session-time-left)</div>
+          $(else)
+          <div class="k">Connected</div><div class="v">$(uptime)</div>
+          $(endif)
+
+          $(if blocked == 'yes')
+          <div class="k">Status</div>
+          <div class="v" style="color:#ffb2bf;">
+            <a href="$(link-advert)" target="hotspot_advert">advertisement required</a>
+          </div>
+          $(elif refresh-timeout)
+          <div class="k">Status refresh</div><div class="v">$(refresh-timeout)</div>
+          $(endif)
+        </div>
+
+        $(if login-by-mac != 'yes')
+        <form action="$(link-logout)" name="logout" onsubmit="return openLogout()">
+          <div class="actions">
+            <button class="btn" type="submit" style="width:auto;">
+              <span class="btn-text">Log Off</span>
+            </button>
+            <a class="btn-ghost" href="$(link-login)">Kembali ke Login</a>
+          </div>
+        </form>
+        $(endif)
+      </div>
+    </section>
+  </main>
+</body>
+</html>
